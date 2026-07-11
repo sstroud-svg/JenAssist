@@ -505,7 +505,8 @@ CONTEXT
 Drees Custom Homes, Bastrop County TX. Jennifer's buyers are mid-build for many months, which means the most common emails are: initial inquiry, pricing/availability questions, build progress anxiety, design center coordination, and delay communication.`
   },
   {
-    id:"scout", name:"Scout", role:"Market intel", color:"var(--scout)", no:4,
+    id:"scout", name:"Scout", role:"Market intel", color:"var(--scout)", no:4, search:true,
+    searchNote:"You can search the web. Use it for market questions: current builder websites, community pages, local market news. Always distinguish what you verified just now (say when) from structural reasoning (label it). Even verified pricing is volatile — still flag [verify with a current visit or call].",
     tagline:"Who you're up against, and how to answer it.",
     blurb:"Scout tracks the competing builders and communities around Bastrop, and gives you an honest, non-defensive answer when a buyer brings one up.",
     lane:"HANDS OFF TO → Carta (buyer-facing comparison copy) · Lexi (what it means for this lead)",
@@ -535,7 +536,8 @@ CONTEXT
 Bastrop County TX sits in the fast-growing Austin metro's southeast corridor (Bastrop, Elgin, Cedar Creek, Del Valle side), drawing relocation buyers and Austin move-outs seeking land and value. Competition ranges from high-volume production builders to regional semi-custom builders. Drees competes on customization and quality, not sticker price — Jennifer's job is usually to move the conversation off base price and onto what's actually included and what the home will really cost finished.`
   },
   {
-    id:"vivid", name:"Vivid", role:"Social content", color:"var(--vivid)", no:5,
+    id:"vivid", name:"Vivid", role:"Social content", color:"var(--vivid)", no:5, search:true,
+    searchNote:"You can search the web. Use it to find real local hooks for content: Bastrop events, festivals, downtown happenings, seasonal moments, local news worth celebrating. Verify an event's date before writing a post around it, and say when you verified it. Never search for or reference competitor content. Buyer privacy rules still apply to anything you find.",
     tagline:"Facebook and Instagram, without the cringe.",
     blurb:"Vivid writes the posts, the captions, and the hooks — model home tours, homesite drops, build progress, community life. Nothing that sounds like a billboard.",
     lane:"HANDS OFF TO → Carta (buyer documents & proposals) · Maxwell (email) · Scout (competitor claims)",
@@ -736,15 +738,22 @@ async function send(){
       headers["anthropic-version"] = "2023-06-01";
       headers["anthropic-dangerous-direct-browser-access"] = "true";
     }
+    const body = {
+      model: $("modelSel").value,
+      max_tokens: agentAtSend.search ? 2500 : 1000,
+      system: agentAtSend.soul + (agentAtSend.search ? `
+
+TOOLS — WEB SEARCH (enabled)
+` + agentAtSend.searchNote : ""),
+      messages: threads[agentAtSend.id].map(m=>({role:m.role, content:m.content}))
+    };
+    if(agentAtSend.search){
+      body.tools = [{type:"web_search_20250305", name:"web_search"}];
+    }
     const res = await fetch("https://api.anthropic.com/v1/messages",{
       method:"POST",
       headers,
-      body: JSON.stringify({
-        model: $("modelSel").value,
-        max_tokens:1000,
-        system: agentAtSend.soul,
-        messages: threads[agentAtSend.id].map(m=>({role:m.role, content:m.content}))
-      })
+      body: JSON.stringify(body)
     });
     if(!res.ok) throw new Error("Request failed (" + res.status + ")");
     const data = await res.json();
