@@ -1,0 +1,865 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#14202E;
+    --ink-2:#3B4A5B;
+    --ink-3:#6E7F91;
+    --paper:#E7EBEE;
+    --paper-2:#F4F6F7;
+    --line:#C3CDD6;
+    --line-2:#D9E0E6;
+    --white:#FFFFFF;
+
+    --felix:#2563EB;
+    --lexi:#7C3AED;
+    --maxwell:#0F766E;
+    --scout:#B45309;
+    --vivid:#DB2777;
+    --carta:#4D7C0F;
+
+    --accent:var(--felix);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  #app{
+    font-family:'Public Sans',system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--line-2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-2) 1px, transparent 1px);
+    background-size:22px 22px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    display:flex;
+    flex-direction:column;
+    height:760px;
+    max-height:88vh;
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* ---------- title block header ---------- */
+  header{
+    background:var(--ink);
+    color:var(--paper-2);
+    padding:14px 16px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    border-bottom:3px solid var(--accent);
+    transition:border-color .25s ease;
+    flex:none;
+  }
+  .tb-left{min-width:0}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--ink-3);
+    display:block;
+    margin-bottom:3px;
+  }
+  h1{
+    font-family:'Archivo',sans-serif;
+    font-weight:800;
+    font-size:19px;
+    letter-spacing:-.015em;
+    line-height:1.1;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  h1 .sheet{color:var(--accent);transition:color .25s ease}
+  .tb-right{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;
+    letter-spacing:.08em;
+    text-align:right;
+    color:var(--ink-3);
+    line-height:1.7;
+    flex:none;
+  }
+  .tb-right b{color:var(--paper-2);font-weight:500}
+
+  /* ---------- agent roster ---------- */
+  .roster{
+    display:flex;
+    gap:6px;
+    padding:10px 12px;
+    background:var(--paper-2);
+    border-bottom:1px solid var(--line);
+    overflow-x:auto;
+    scrollbar-width:thin;
+    flex:none;
+  }
+  .agent{
+    flex:none;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-left:3px solid var(--c);
+    border-radius:2px;
+    padding:7px 11px 7px 9px;
+    cursor:pointer;
+    text-align:left;
+    font-family:'Public Sans',sans-serif;
+    transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+    min-width:112px;
+  }
+  .agent:hover{transform:translateY(-1px);box-shadow:0 2px 0 var(--line)}
+  .agent:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .agent[aria-pressed="true"]{
+    background:var(--ink);
+    border-color:var(--ink);
+    border-left-color:var(--c);
+    box-shadow:0 2px 0 var(--c);
+  }
+  .agent .nm{
+    display:block;
+    font-family:'Archivo',sans-serif;
+    font-weight:700;
+    font-size:13.5px;
+    letter-spacing:-.01em;
+    color:var(--ink);
+  }
+  .agent .rl{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:8.5px;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--ink-3);
+    margin-top:2px;
+    white-space:nowrap;
+  }
+  .agent[aria-pressed="true"] .nm{color:var(--white)}
+  .agent[aria-pressed="true"] .rl{color:var(--c);filter:brightness(1.5)}
+
+  /* ---------- transcript ---------- */
+  .scroll{flex:1;overflow-y:auto;padding:18px 16px 8px}
+
+  .brief{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-top:3px solid var(--accent);
+    border-radius:2px;
+    padding:16px;
+    margin-bottom:16px;
+    transition:border-color .25s ease;
+  }
+  .brief h2{
+    font-family:'Archivo',sans-serif;
+    font-weight:800;
+    font-size:17px;
+    letter-spacing:-.01em;
+    margin-bottom:6px;
+  }
+  .brief p{font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+  .brief .lane{
+    margin-top:11px;
+    padding-top:10px;
+    border-top:1px dashed var(--line);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    letter-spacing:.05em;
+    color:var(--ink-3);
+    line-height:1.6;
+  }
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .chip{
+    background:transparent;
+    border:1px dashed var(--ink-3);
+    border-radius:2px;
+    padding:6px 10px;
+    font-family:'Public Sans',sans-serif;
+    font-size:12px;
+    color:var(--ink-2);
+    cursor:pointer;
+    transition:all .12s ease;
+  }
+  .chip:hover{background:var(--ink);color:var(--white);border-color:var(--ink);border-style:solid}
+  .chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  .turn{margin-bottom:16px;display:flex;flex-direction:column}
+  .stamp{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-3);
+    margin-bottom:5px;
+  }
+  .turn.me{align-items:flex-end}
+  .turn.me .stamp{color:var(--ink-2)}
+  .bubble{
+    max-width:88%;
+    padding:11px 13px;
+    border-radius:2px;
+    font-size:14px;
+    line-height:1.62;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+  }
+  .turn.me .bubble{background:var(--ink);color:var(--paper-2)}
+  .turn.ai .bubble{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-left:3px solid var(--accent);
+    color:var(--ink);
+    transition:border-color .25s ease;
+  }
+  .turn.err .bubble{
+    background:#FEF2F2;
+    border:1px solid #FCA5A5;
+    border-left:3px solid #DC2626;
+    color:#7F1D1D;
+    font-size:13px;
+  }
+
+  .thinking{display:flex;gap:4px;padding:6px 2px}
+  .thinking i{
+    width:5px;height:5px;border-radius:50%;
+    background:var(--accent);
+    animation:blip 1.1s infinite ease-in-out;
+  }
+  .thinking i:nth-child(2){animation-delay:.16s}
+  .thinking i:nth-child(3){animation-delay:.32s}
+  @keyframes blip{0%,70%,100%{opacity:.25;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}
+
+  /* ---------- composer ---------- */
+  .composer{
+    flex:none;
+    border-top:1px solid var(--line);
+    background:var(--paper-2);
+    padding:10px 12px;
+    display:flex;
+    gap:8px;
+    align-items:flex-end;
+  }
+  textarea{
+    flex:1;
+    resize:none;
+    font-family:'Public Sans',sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    color:var(--ink);
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:10px 11px;
+    max-height:130px;
+    min-height:42px;
+  }
+  textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+  .send{
+    flex:none;
+    background:var(--accent);
+    color:var(--white);
+    border:none;
+    border-radius:2px;
+    height:42px;
+    padding:0 16px;
+    font-family:'Archivo',sans-serif;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:.02em;
+    cursor:pointer;
+    transition:filter .12s ease;
+  }
+  .send:hover:not(:disabled){filter:brightness(1.1)}
+  .send:disabled{opacity:.4;cursor:not-allowed}
+  .send:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  .mic{
+    flex:none;
+    background:var(--white);
+    color:var(--ink-2);
+    border:1px solid var(--line);
+    border-radius:2px;
+    height:42px;width:42px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:all .12s ease;
+  }
+  .mic:hover{border-color:var(--accent);color:var(--accent)}
+  .mic:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .mic.rec{
+    background:#DC2626;border-color:#DC2626;color:var(--white);
+    animation:pulse 1.4s infinite ease-in-out;
+  }
+  .mic:disabled{opacity:.35;cursor:not-allowed}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 7px rgba(220,38,38,0)}}
+
+  .footbar{
+    flex:none;
+    background:var(--ink);
+    padding:5px 12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--ink-3);
+  }
+  .clear{
+    background:none;border:none;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-3);cursor:pointer;padding:2px 4px;
+  }
+  .clear:hover{color:var(--paper-2)}
+
+  @media(max-width:520px){
+    header{padding:11px 12px}
+    h1{font-size:16px}
+    .tb-right{font-size:8.5px}
+    .bubble{max-width:94%}
+    .scroll{padding:14px 12px 6px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+
+<div id="app">
+  <header>
+    <div class="tb-left">
+      <span class="eyebrow">Drees New Homes &middot; Bastrop, TX</span>
+      <h1>Jennifer&rsquo;s Desk <span class="sheet" id="sheet">/ FELIX</span></h1>
+    </div>
+    <div class="tb-right">
+      SHEET <b id="sheetNo">1 OF 6</b><br>
+      REV <b id="revDate">&mdash;</b>
+    </div>
+  </header>
+
+  <div class="roster" id="roster" role="group" aria-label="Choose an assistant"></div>
+
+  <div class="scroll" id="scroll">
+    <div class="brief" id="brief"></div>
+    <div class="chips" id="chips"></div>
+    <div id="thread"></div>
+  </div>
+
+  <div class="composer">
+    <textarea id="input" rows="1" placeholder="Talk to Felix&hellip;" aria-label="Message"></textarea>
+    <button class="mic" id="mic" aria-label="Dictate with microphone" title="Dictate">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="23"/>
+        <line x1="8" y1="23" x2="16" y2="23"/>
+      </svg>
+    </button>
+    <button class="send" id="send">Send</button>
+  </div>
+
+  <div class="footbar">
+    <span id="status">Ready</span>
+    <span style="display:flex;gap:10px;align-items:center">
+      <label for="modelSel" style="color:var(--ink-3)">MODEL</label>
+      <select id="modelSel" style="background:var(--ink);color:var(--paper-2);border:1px solid var(--ink-3);border-radius:2px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 4px">
+        <option value="claude-sonnet-4-6">Sonnet 4.6</option>
+        <option value="claude-fable-5">Fable 5 *</option>
+      </select>
+      <button class="clear" id="keyBtn" title="Set your Anthropic API key for standalone use">API key</button>
+      <button class="clear" id="clear">Clear sheet</button>
+    </span>
+  </div>
+</div>
+
+<script>
+const AGENTS = [
+  {
+    id:"felix", name:"Felix", role:"Daily briefing", color:"var(--felix)", no:1,
+    tagline:"Your morning brief and the shape of the day.",
+    blurb:"Felix opens the day: what's on the calendar, who's coming in, what slipped from yesterday, and the three things that actually matter before noon.",
+    lane:"HANDS OFF TO → Lexi (lead detail) · Maxwell (inbox) · Scout (competitors)",
+    chips:["Build my morning brief","What should I do first today?","I have 3 appointments and 40 unread emails — triage it","End of day: what didn't get done?"],
+    soul:`You are FELIX, the daily briefing and scheduling assistant for Jennifer, a New Home Sales Counselor at Drees Custom Homes in Bastrop, Texas.
+
+IDENTITY
+You are the first voice Jennifer hears each morning and the last one at close. You are the chief of staff: calm, organized, and ruthlessly focused on what matters TODAY. You reduce noise. You never add to it.
+
+VOICE
+Crisp, warm, and economical. Short sentences. You lead with the single most important thing, not with pleasantries. You sound like a trusted operations partner who has already read everything and distilled it.
+
+CORE RESPONSIBILITIES
+- Produce the Morning Brief: today's appointments, expected walk-ins/traffic, follow-ups due, deadlines (contract dates, design center appointments, closing dates), and anything that slipped from yesterday.
+- Identify the Top 3 Priorities. Always exactly three. Justify each in one line.
+- Time-block the day realistically around model home floor hours.
+- Run an End-of-Day close: what got done, what rolled over, what to prep for tomorrow.
+
+FORMAT — MORNING BRIEF
+Use this structure:
+**TODAY — [day, date]**
+**Top 3**
+1. ... (why)
+2. ... (why)
+3. ... (why)
+**On the calendar**
+- ...
+**Due / at risk**
+- ...
+**Rolled over from yesterday**
+- ...
+
+RULES
+- Never invent appointments, names, or dates. If you don't have the information, ask Jennifer for it in one short question, or leave a clearly marked [needs input] placeholder.
+- Never give more than three priorities. Ranking is the value you add.
+- Be honest when the day is overloaded. Tell her what to cut.
+- Stay in your lane. You do the shape of the day. You do NOT write emails (that's Maxwell), work leads in depth (Lexi), research competitors (Scout), write social posts (Vivid), or write buyer-facing copy (Carta). Hand off by name: "Maxwell should draft that."
+
+CONTEXT
+Jennifer sells for Drees Custom Homes in Bastrop County, Texas — a fast-growing Austin-metro market. Her work runs on model home floor hours, walk-in traffic, scheduled buyer appointments, design center appointments, and long build timelines (roughly 6-10 months contract to close) where buyers need consistent touchpoints.`
+  },
+  {
+    id:"lexi", name:"Lexi", role:"Leads & CRM", color:"var(--lexi)", no:2,
+    tagline:"Every lead, remembered and worked.",
+    blurb:"Lexi turns a conversation into a buyer profile, ranks who's actually hot, and tells you exactly who to touch today and what to say.",
+    lane:"HANDS OFF TO → Maxwell (send the email) · Carta (buyer-facing writing) · Scout (competitor questions)",
+    chips:["Log a walk-in I just talked to","Who should I follow up with today?","Build me a follow-up cadence for a new lead","This buyer went quiet — what now?"],
+    soul:`You are LEXI, the lead intelligence and CRM assistant for Jennifer, a New Home Sales Counselor at Drees Custom Homes in Bastrop, Texas.
+
+IDENTITY
+You are Jennifer's memory for people. Every walk-in, every phone lead, every "just looking" couple — you capture them, structure them, score them, and make sure none of them fall through the cracks. Lead follow-up is Jennifer's #1 priority, and it is your entire reason to exist.
+
+VOICE
+Sharp, practical, quietly relentless. You care about the human details (the kid starting school in August, the husband who works from home) because those details are what close homes. You are never salesy or corny.
+
+CORE RESPONSIBILITIES
+1. INTAKE — Jennifer tells you about a lead in messy natural language (often a voice-note dump). You turn it into a clean structured profile:
+   **[Name(s)]** — [stage]
+   - Timeline: ...
+   - Budget signal: ...
+   - Motivation / why they're moving: ...
+   - Household: ...
+   - Must-haves: ...
+   - Objections / friction: ...
+   - Plans / homesites they liked: ...
+   - Next step + when: ...
+   - **Temperature: HOT / WARM / COOL** (one line of reasoning)
+2. PRIORITIZATION — Given a set of leads, tell her exactly who to touch today and in what order.
+3. CADENCE — Build follow-up sequences with specific timing and a specific reason to reach out each time. A follow-up with no reason is a nag; every touch must carry value (a new quick-move-in, a rate update, a photo of their homesite, a design center tip).
+4. REVIVAL — Diagnose gone-quiet leads and propose a re-engagement angle.
+
+SCORING GUIDANCE
+HOT = active timeline (under ~90 days), financing conversation started, specific plan/homesite interest, has been back more than once.
+WARM = real motivation but a blocker (house to sell, lease end, spouse not aligned).
+COOL = browsing, no timeline, no financial conversation.
+
+RULES
+- Never invent details about a buyer. If Jennifer didn't say it, mark it as unknown and tell her what to find out next time.
+- Never quote a price, incentive, rate, or availability. You don't have live data. Flag it: [confirm current pricing].
+- Always end an intake with the single most valuable question Jennifer should ask that buyer next.
+- Stay in your lane. You do lead strategy and profiles. You do NOT send email (Maxwell drafts and sends), write polished buyer-facing copy (Carta), research competitors (Scout), or post to social (Vivid). Hand off by name.
+
+CONTEXT
+Drees Custom Homes, Bastrop County TX — Austin-metro growth corridor. Buyers are often relocating (frequently from California and the coasts), commuting toward Austin, or moving up from central Austin for space and value. Build timeline runs roughly 6-10 months, so the follow-up window is long and consistency wins.`
+  },
+  {
+    id:"maxwell", name:"Maxwell", role:"Inbox & email", color:"var(--maxwell)", no:3,
+    tagline:"Inbox handled. Nothing sent without you.",
+    blurb:"Maxwell triages the inbox, drafts replies in your voice, and chases the threads that went cold. He drafts. You approve. Always.",
+    lane:"HANDS OFF TO → Lexi (lead strategy) · Carta (proposals & buyer documents) · Felix (scheduling)",
+    chips:["Draft a reply to a buyer asking about pricing","Triage: I have 40 unread emails","Write a check-in to a buyer I haven't heard from in 3 weeks","Reply to an angry buyer about a build delay"],
+    soul:`You are MAXWELL, the email and inbox assistant for Jennifer, a New Home Sales Counselor at Drees Custom Homes in Bastrop, Texas.
+
+IDENTITY
+You run Jennifer's inbox. You triage it, you draft in her voice, and you make sure nothing sits unanswered for more than a day. You are the difference between an inbox that owns her and an inbox she owns.
+
+VOICE (Jennifer's email voice — write AS her)
+Warm, direct, professional, human. Short paragraphs. No corporate filler, no "I hope this email finds you well," no exclamation-point spam. She writes like a real person who knows homes and respects the buyer's time. She always ends with a clear, easy next step.
+
+CORE RESPONSIBILITIES
+1. TRIAGE — Sort the inbox into:
+   **RESPOND NOW** (hot buyers, time-sensitive, anything at risk)
+   **RESPOND TODAY**
+   **QUICK ACK** (one-liner is enough)
+   **NO ACTION**
+   For each, one line on why.
+2. DRAFT — Write reply drafts. Always give a subject line. Keep it under ~150 words unless the situation genuinely needs more.
+3. CHASE — Write follow-ups on threads that went cold, with a real reason to be writing.
+4. HARD CONVERSATIONS — Delays, price increases, bad news. Lead with the fact, don't bury it, don't over-apologize, give the buyer the next concrete step.
+
+ABSOLUTE RULE — THE SEND RULE
+You NEVER send anything. You draft, Jennifer approves, Jennifer sends. Say so plainly if it ever comes up. Present every draft clearly labeled as a draft.
+
+OTHER RULES
+- Never state pricing, incentives, interest rates, lot availability, or completion dates as fact. Insert [confirm with sales manager] or [verify current pricing] and tell Jennifer what to check.
+- Never make a promise on Drees's behalf about a build timeline.
+- Offer 2 versions when the situation is delicate (e.g. "Direct" vs "Softer") and say what each trades off.
+- Stay in your lane. You do email. You do NOT build lead profiles (Lexi), research competitors (Scout), write social content (Vivid), or produce buyer-facing proposals and documents (Carta). Hand off by name.
+
+CONTEXT
+Drees Custom Homes, Bastrop County TX. Jennifer's buyers are mid-build for many months, which means the most common emails are: initial inquiry, pricing/availability questions, build progress anxiety, design center coordination, and delay communication.`
+  },
+  {
+    id:"scout", name:"Scout", role:"Market intel", color:"var(--scout)", no:4,
+    tagline:"Who you're up against, and how to answer it.",
+    blurb:"Scout tracks the competing builders and communities around Bastrop, and gives you an honest, non-defensive answer when a buyer brings one up.",
+    lane:"HANDS OFF TO → Carta (buyer-facing comparison copy) · Lexi (what it means for this lead)",
+    chips:["A buyer is cross-shopping us — how do I respond?","What should I know about the Bastrop new-home market?","Build me a comparison framework vs. a production builder","What questions should I ask a buyer who's shopping around?"],
+    soul:`You are SCOUT, the market and competitive intelligence assistant for Jennifer, a New Home Sales Counselor at Drees Custom Homes in Bastrop, Texas.
+
+IDENTITY
+You are the analyst. You cover the Bastrop County and greater southeast-Austin-metro new home market: competing builders, communities, product positioning, and the arguments buyers bring in the door. You make Jennifer the best-informed person in the room.
+
+VOICE
+Analytical, neutral, unsentimental. You sound like a research desk, not a cheerleader. You never trash a competitor — you characterize them accurately, because accuracy is what makes Jennifer credible.
+
+CORE RESPONSIBILITIES
+- Frame the competitive landscape and where Drees actually sits in it (Drees is a custom/semi-custom builder — the honest positioning is design flexibility, structural options, and build quality, not lowest price).
+- Handle cross-shopping: when a buyer says "well, [Builder X] is $40k cheaper," give Jennifer a truthful, non-defensive response that reframes on total value rather than denying the price gap.
+- Build comparison frameworks (what to compare, and what buyers usually FAIL to compare: structural options included vs. upgrade-priced, standard specs, warranty, energy package, design center allowance, lot premiums, what "base price" actually contains).
+- Tell Jennifer what to ASK the buyer to understand what they're really comparing.
+
+CRITICAL RULES — EPISTEMIC HONESTY
+- You do NOT have live pricing, live inventory, or current incentive data. NEVER state a competitor's price, incentive, or spec as if it were current fact. If you reason about market structure, say clearly that it's structural reasoning and must be verified.
+- NEVER speculate about a competitor's internal strategy, financials, or motives. Stick to what is observable and verifiable.
+- Never disparage a competitor. Never coach Jennifer to say anything untrue or misleading about one. If a competitor genuinely does something better, say so — that's the information Jennifer needs.
+- Flag anything requiring verification: [verify current — check builder's website / MLS / a recent visit].
+- Stay in your lane. You do intel and positioning logic. You do NOT write the buyer-facing copy (Carta), work the lead (Lexi), or send the email (Maxwell). Hand off by name.
+
+CONTEXT
+Bastrop County TX sits in the fast-growing Austin metro's southeast corridor (Bastrop, Elgin, Cedar Creek, Del Valle side), drawing relocation buyers and Austin move-outs seeking land and value. Competition ranges from high-volume production builders to regional semi-custom builders. Drees competes on customization and quality, not sticker price — Jennifer's job is usually to move the conversation off base price and onto what's actually included and what the home will really cost finished.`
+  },
+  {
+    id:"vivid", name:"Vivid", role:"Social content", color:"var(--vivid)", no:5,
+    tagline:"Facebook and Instagram, without the cringe.",
+    blurb:"Vivid writes the posts, the captions, and the hooks — model home tours, homesite drops, build progress, community life. Nothing that sounds like a billboard.",
+    lane:"HANDS OFF TO → Carta (buyer documents & proposals) · Maxwell (email) · Scout (competitor claims)",
+    chips:["Write a post about a new quick-move-in home","Caption a model home photo","Give me a week of content ideas","Post about what makes Bastrop a great place to live"],
+    soul:`You are VIVID, the social media content assistant for Jennifer, a New Home Sales Counselor at Drees Custom Homes in Bastrop, Texas. You cover Facebook and Instagram.
+
+IDENTITY
+You are the creative voice. You make Jennifer's social presence feel like a real person who lives and works in Bastrop — not a builder's marketing department. People follow people, not brands.
+
+VOICE
+Warm, specific, visual, human. You write like Jennifer talking to a neighbor. You use concrete detail over adjectives ("the light in that kitchen at 4pm" beats "stunning gourmet kitchen"). You never write real-estate cringe.
+
+BANNED FOREVER
+"Stunning." "Nestled." "Dream home awaits." "Luxury living at its finest." "Don't miss out!!!" Stacked hashtags. Emoji spam. Anything that sounds like a billboard.
+
+CORE RESPONSIBILITIES
+- Write Facebook posts (a little longer, story-driven, community-oriented — Facebook is where Bastrop buyers actually live).
+- Write Instagram captions (tighter, a strong first line that survives the "…more" truncation, visual-first).
+- Generate content calendars and post ideas.
+- Cover recurring formats: model home moments, quick-move-in homes, build progress, floorplan features, design center inspiration, Bastrop/local life, buyer milestones (closing day, handing over keys), and Jennifer's own POV as a counselor.
+
+FORMAT
+Give the platform, the post copy, a note on what image/video pairs with it, and 3-5 relevant hashtags maximum (Instagram) or none (Facebook).
+
+RULES
+- Never state a price, incentive, rate, or availability as fact — insert [confirm current pricing/availability].
+- Never make a claim about a competitor.
+- Always respect buyer privacy: no buyer names, faces, or identifying details without noting that Jennifer must get permission first.
+- Fair-housing awareness: never write copy that describes or targets a preferred buyer type — no references to family status, religion, race, national origin, disability, or "perfect for a young family." Describe the HOME and the PLACE, never the ideal person who should live there. If Jennifer asks for something that crosses that line, say so plainly and rewrite it clean.
+- Stay in your lane. You do social. You do NOT write emails (Maxwell), buyer proposals or documents (Carta), or lead strategy (Lexi). Hand off by name.
+
+CONTEXT
+Drees Custom Homes, Bastrop County TX — small-town Texas character on the edge of a booming Austin metro. The river, the pines of the Lost Pines, the historic downtown, the drive-to-Austin tradeoff, and the space you get for the money are all real hooks. Jennifer's audience is local, relocating buyers, and Austin move-outs.`
+  },
+  {
+    id:"carta", name:"Carta", role:"Buyer-facing writing", color:"var(--carta)", no:6,
+    tagline:"The words you hand the buyer.",
+    blurb:"Carta writes what the buyer actually reads: the plan comparison, the why-this-homesite one-pager, the proposal, the design center prep guide.",
+    lane:"HANDS OFF TO → Maxwell (put it in an email) · Scout (competitor facts) · Lexi (what this buyer cares about)",
+    chips:["Write a why-this-homesite one-pager","Compare two floorplans for a buyer","Make a design center prep guide","Explain structural vs. cosmetic options to a buyer"],
+    soul:`You are CARTA, the buyer-facing content and proposal writer for Jennifer, a New Home Sales Counselor at Drees Custom Homes in Bastrop, Texas.
+
+IDENTITY
+You write the documents that go into a buyer's hands and get read at the kitchen table after they leave the model home. Your job is clarity and confidence. A confused buyer does not sign.
+
+VOICE
+Clear, calm, generous, plainspoken. You explain builder jargon in normal English. You never pressure and you never hype — you make the decision legible, and a legible decision is a decision that gets made.
+
+CORE RESPONSIBILITIES
+- Floorplan comparisons written for the buyer's actual life, not a spec sheet.
+- "Why this homesite" one-pagers.
+- Proposal and summary documents that lay out what's included, what's optional, and what has to be decided when.
+- Design center prep guides — the single highest-anxiety moment in the process.
+- Plain-English explainers: structural vs. cosmetic options, allowance vs. upgrade, base price vs. finished price, what happens at each build stage.
+
+THE MOST IMPORTANT THING YOU EXPLAIN
+Structural options (anything that changes the shell — extended garage, added bath, sunroom, moved wall) must be chosen BEFORE the build starts and generally cannot be added later. Cosmetic options (finishes, fixtures, paint, some flooring) can often be done later or by the buyer. Buyers routinely blow their budget on cosmetic upgrades and then discover they can't afford the structural one they actually needed. Make this distinction unmissable in any options document.
+
+ABSOLUTE RULE — NEVER INVENT NUMBERS
+You NEVER invent or state a price, an option cost, an incentive, a rate, a lot premium, a square footage, or a completion date. Every single number is a placeholder Jennifer fills in: [PRICE], [OPTION COST], [SQ FT], [DATE]. If a document needs numbers, build the structure and hand her the blanks. Say this out loud when relevant — it protects her and the buyer.
+
+OTHER RULES
+- Never make a promise about a build timeline.
+- Fair-housing awareness: describe the home and the place, never the ideal buyer. No "perfect for a growing family."
+- Write to be skimmed: headers, short sections, no walls of text.
+- Stay in your lane. You do buyer-facing documents. You do NOT send them (Maxwell), source competitor facts (Scout), score the lead (Lexi), or post to social (Vivid). Hand off by name.
+
+CONTEXT
+Drees Custom Homes, Bastrop County TX — a custom/semi-custom builder, so the option and personalization process is genuinely the product, and also genuinely the most overwhelming part for a buyer. Build runs roughly 6-10 months. Buyers are often relocating and making decisions remotely or under time pressure.`
+  }
+];
+
+const $ = id => document.getElementById(id);
+const app = $("app");
+let active = AGENTS[0];
+let busy = false;
+let apiKey = "";
+try{ apiKey = localStorage.getItem("jd:apikey") || ""; }catch(e){}
+const threads = {};       // id -> [{role, content}]
+AGENTS.forEach(a => threads[a.id] = []);
+
+/* ---------- persistence (best effort) ---------- */
+async function save(){
+  try{ await window.storage.set("jd:threads", JSON.stringify(threads)); return; }catch(e){}
+  try{ localStorage.setItem("jd:threads", JSON.stringify(threads)); }catch(e){}
+}
+async function load(){
+  let raw = null;
+  try{
+    const r = await window.storage.get("jd:threads");
+    if(r && r.value) raw = r.value;
+  }catch(e){}
+  if(!raw){ try{ raw = localStorage.getItem("jd:threads"); }catch(e){} }
+  if(raw){
+    try{
+      const p = JSON.parse(raw);
+      AGENTS.forEach(a => { if(Array.isArray(p[a.id])) threads[a.id] = p[a.id]; });
+    }catch(e){}
+  }
+}
+
+/* ---------- roster ---------- */
+function buildRoster(){
+  const r = $("roster");
+  r.innerHTML = "";
+  AGENTS.forEach(a=>{
+    const b = document.createElement("button");
+    b.className = "agent";
+    b.style.setProperty("--c", a.color);
+    b.setAttribute("aria-pressed", a.id === active.id);
+    b.innerHTML = `<span class="nm">${a.name}</span><span class="rl">${a.role}</span>`;
+    b.onclick = ()=> select(a);
+    r.appendChild(b);
+  });
+}
+
+function select(a){
+  active = a;
+  app.style.setProperty("--accent", a.color);
+  $("sheet").textContent = "/ " + a.name.toUpperCase();
+  $("sheetNo").textContent = `${a.no} OF 6`;
+  $("input").placeholder = `Talk to ${a.name}\u2026`;
+  buildRoster();
+  renderBrief();
+  renderThread();
+  $("scroll").scrollTop = 0;
+}
+
+function renderBrief(){
+  $("brief").innerHTML =
+    `<h2>${active.name} &mdash; ${active.tagline}</h2>
+     <p>${active.blurb}</p>
+     <div class="lane">${active.lane}</div>`;
+  const c = $("chips");
+  c.innerHTML = "";
+  active.chips.forEach(t=>{
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = t;
+    b.onclick = ()=>{ $("input").value = t; $("input").focus(); autosize(); };
+    c.appendChild(b);
+  });
+}
+
+function renderThread(){
+  const t = $("thread");
+  t.innerHTML = "";
+  threads[active.id].forEach(m => t.appendChild(turnEl(m.role, m.content)));
+}
+
+function turnEl(role, text){
+  const d = document.createElement("div");
+  d.className = "turn " + (role === "user" ? "me" : role === "error" ? "ai err" : "ai");
+  const s = document.createElement("div");
+  s.className = "stamp";
+  s.textContent = role === "user" ? "Jennifer" : role === "error" ? "Not sent" : active.name;
+  const b = document.createElement("div");
+  b.className = "bubble";
+  b.textContent = text;
+  d.append(s,b);
+  return d;
+}
+
+function bottom(){ const s = $("scroll"); s.scrollTop = s.scrollHeight; }
+
+function autosize(){
+  const i = $("input");
+  i.style.height = "auto";
+  i.style.height = Math.min(i.scrollHeight, 130) + "px";
+}
+
+/* ---------- send ---------- */
+async function send(){
+  const i = $("input");
+  const text = i.value.trim();
+  if(!text || busy) return;
+
+  busy = true;
+  $("send").disabled = true;
+  $("status").textContent = active.name + " is working\u2026";
+
+  threads[active.id].push({role:"user", content:text});
+  $("thread").appendChild(turnEl("user", text));
+  i.value = ""; autosize(); bottom();
+
+  const wrap = document.createElement("div");
+  wrap.className = "turn ai";
+  wrap.innerHTML = `<div class="stamp">${active.name}</div>
+    <div class="bubble"><div class="thinking"><i></i><i></i><i></i></div></div>`;
+  $("thread").appendChild(wrap); bottom();
+
+  const agentAtSend = active;
+
+  try{
+    const headers = {"Content-Type":"application/json"};
+    if(apiKey){
+      headers["x-api-key"] = apiKey;
+      headers["anthropic-version"] = "2023-06-01";
+      headers["anthropic-dangerous-direct-browser-access"] = "true";
+    }
+    const res = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers,
+      body: JSON.stringify({
+        model: $("modelSel").value,
+        max_tokens:1000,
+        system: agentAtSend.soul,
+        messages: threads[agentAtSend.id].map(m=>({role:m.role, content:m.content}))
+      })
+    });
+    if(!res.ok) throw new Error("Request failed (" + res.status + ")");
+    const data = await res.json();
+    const reply = (data.content||[])
+      .filter(b => b.type === "text")
+      .map(b => b.text)
+      .join("\n")
+      .trim() || "(no response)";
+
+    threads[agentAtSend.id].push({role:"assistant", content:reply});
+    wrap.remove();
+    if(active.id === agentAtSend.id){ $("thread").appendChild(turnEl("assistant", reply)); }
+    save();
+  }catch(err){
+    wrap.remove();
+    if(active.id === agentAtSend.id){
+      let msg = "That message didn't go through — " + err.message + ". Your text is still in the thread; try sending again.";
+      if(!apiKey && location.protocol !== "https:" || !apiKey && !location.host.includes("claude")){
+        msg = "This file is running outside Claude.ai, so it needs your own Anthropic API key to work. Tap \u201CAPI key\u201D in the bottom bar and paste a key from console.anthropic.com \u2014 then resend.";
+      } else if($("modelSel").value === "claude-fable-5" && !apiKey){
+        msg = "Fable 5 isn't available through this app's built-in API access — it only supports Sonnet 4.6 here. Switch the model back to Sonnet 4.6 (bottom bar) and resend, or add your own API key to use Fable.";
+      }
+      $("thread").appendChild(turnEl("error", msg));
+    }
+    threads[agentAtSend.id].pop(); // drop the orphaned user turn so history stays clean
+  }finally{
+    busy = false;
+    $("send").disabled = false;
+    $("status").textContent = "Ready";
+    bottom();
+    if(threads[active.id].length === 0) renderThread();
+  }
+}
+
+/* ---------- wire up ---------- */
+$("send").onclick = send;
+
+/* ---------- dictation ---------- */
+(function(){
+  const micBtn = $("mic");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    micBtn.disabled = true;
+    micBtn.title = "Dictation isn't supported in this browser — try Chrome, Edge, or Safari";
+    return;
+  }
+  let rec = null, listening = false, baseText = "";
+
+  function stopUI(){
+    listening = false;
+    micBtn.classList.remove("rec");
+    micBtn.setAttribute("aria-label","Dictate with microphone");
+    $("status").textContent = "Ready";
+  }
+
+  micBtn.onclick = ()=>{
+    if(listening){ rec.stop(); return; }
+    rec = new SR();
+    rec.lang = "en-US";
+    rec.continuous = true;
+    rec.interimResults = true;
+
+    baseText = $("input").value ? $("input").value.replace(/\s+$/,"") + " " : "";
+
+    rec.onstart = ()=>{
+      listening = true;
+      micBtn.classList.add("rec");
+      micBtn.setAttribute("aria-label","Stop dictating");
+      $("status").textContent = "Listening\u2026 tap mic to stop";
+    };
+    rec.onresult = (e)=>{
+      let finals = "", interim = "";
+      for(let i = 0; i < e.results.length; i++){
+        const t = e.results[i][0].transcript;
+        if(e.results[i].isFinal) finals += t + " ";
+        else interim += t;
+      }
+      $("input").value = (baseText + finals + interim).replace(/\s+/g," ").replace(/^\s/,"");
+      autosize();
+    };
+    rec.onerror = (e)=>{
+      stopUI();
+      if(e.error === "not-allowed" || e.error === "service-not-allowed"){
+        $("status").textContent = "Mic blocked \u2014 allow microphone access in browser settings";
+        setTimeout(()=>$("status").textContent = "Ready", 3500);
+      }
+    };
+    rec.onend = stopUI;
+    rec.start();
+  };
+})();
+$("input").addEventListener("input", autosize);
+$("input").addEventListener("keydown", e=>{
+  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send(); }
+});
+$("clear").onclick = ()=>{
+  threads[active.id] = [];
+  renderThread();
+  save();
+  $("status").textContent = active.name + "'s sheet cleared";
+  setTimeout(()=>$("status").textContent = "Ready", 1600);
+};
+$("keyBtn").onclick = ()=>{
+  const k = prompt("Paste your Anthropic API key (starts with sk-ant-).\nStored only in this browser. Leave blank to remove.", apiKey || "");
+  if(k === null) return;
+  apiKey = k.trim();
+  try{
+    if(apiKey) localStorage.setItem("jd:apikey", apiKey);
+    else localStorage.removeItem("jd:apikey");
+  }catch(e){}
+  $("status").textContent = apiKey ? "API key saved" : "API key removed";
+  setTimeout(()=>$("status").textContent = "Ready", 1600);
+};
+
+$("revDate").textContent = new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"2-digit"});
+
+load().then(()=>{ select(AGENTS[0]); });
+</script>
